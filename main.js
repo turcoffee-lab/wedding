@@ -16,6 +16,9 @@ var WEB3FORMS_KEY = '';              // только если используе
   var barEl = $('#bar'), clock = $('#clock');
   var bands = $$('[data-time]');
   var anchors = []; // {y: середина блока на странице, t: минуты}
+  var glowEl = null, glowY = null; // свет за курсором: элемент и последняя позиция мыши
+  var moments = $$('.band').filter(function (b) { return $('.moment', b); }); // блоки дня для навигации
+  var stops = [], maxScroll = 1, ticks = [], navEl = null, navTime = null, lastCur = -2;
 
   function toMin(s) { var p = s.split(':'); return (+p[0]) * 60 + (+p[1]); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -26,6 +29,16 @@ var WEB3FORMS_KEY = '';              // только если используе
       var r = b.getBoundingClientRect();
       return { el: b, y: r.top + top + r.height / 2, top: r.top + top, bottom: r.bottom + top, t: toMin(b.getAttribute('data-time')) };
     });
+    /* Куда прокручивать к каждому блоку дня и где на линии под шапкой стоит его засечка */
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    stops = moments.map(function (b) {
+      return Math.max(0, Math.min(maxScroll, b.getBoundingClientRect().top + top + 16));
+    });
+    placeTicks();
+  }
+
+  function placeTicks() {
+    ticks.forEach(function (t, i) { t.style.left = (stops[i] / maxScroll * 100).toFixed(2) + '%'; });
   }
 
   function update() {
@@ -41,7 +54,7 @@ var WEB3FORMS_KEY = '';              // только если используе
       }
     }
     t = Math.round(t) % 1440;
-    clock.textContent = pad(Math.floor(t / 60)) + ':' + pad(t % 60);
+    if (navTime === null) clock.textContent = pad(Math.floor(t / 60)) + ':' + pad(t % 60);
 
     /* Какой блок сейчас под шапкой: от него зависят цвет шапки и её фон */
     var yb = window.scrollY + 32, cur = anchors[0].el;
@@ -50,6 +63,40 @@ var WEB3FORMS_KEY = '';              // только если используе
     if (barEl.getAttribute('data-tone') !== tone) barEl.setAttribute('data-tone', tone);
     var bg = getComputedStyle(cur).getPropertyValue('--bg').trim();
     if (bg) document.documentElement.style.setProperty('--cur-bg', bg);
+
+    /* Тонкая линия под шапкой: сколько дня уже прошло */
+    var total = document.documentElement.scrollHeight - window.innerHeight;
+    barEl.style.setProperty('--p', total > 0 ? Math.min(1, Math.max(0, window.scrollY / total)).toFixed(4) : 0);
+    pickGlow();
+
+    /* Засечки: пройденные светлее, текущая выделена */
+    if (ticks.length) {
+      var ys = window.scrollY + 40, c = -1;
+      for (var k = 0; k < ticks.length; k++) {
+        var past = stops[k] <= ys;
+        if (past) c = k;
+        ticks[k].classList.toggle('is-past', past);
+      }
+      if (c !== lastCur) {
+        ticks.forEach(function (tk, n) {
+          tk.classList.toggle('is-cur', n === c);
+          if (n === c) tk.setAttribute('aria-current', 'location'); else tk.removeAttribute('aria-current');
+        });
+        lastCur = c;
+      }
+    }
+  }
+
+  /* Цвет света берём у блока, над которым сейчас курсор */
+  function pickGlow() {
+    if (!glowEl || glowY === null) return;
+    var y = glowY + window.scrollY, band = anchors[0].el;
+    for (var i = 0; i < anchors.length; i++) { if (anchors[i].top <= y) band = anchors[i].el; }
+    var c = getComputedStyle(band).getPropertyValue('--glow').trim();
+    if (c && glowEl.getAttribute('data-c') !== c) { glowEl.setAttribute('data-c', c); glowEl.style.setProperty('--glow', c); }
+    /* На светлых блоках свет «умножается» на фон (тёмный текст остаётся тёмным), на тёмных — «осветляет» */
+    var mode = band.getAttribute('data-tone') === 'dark' ? 'screen' : 'multiply';
+    if (glowEl.style.mixBlendMode !== mode) glowEl.style.mixBlendMode = mode;
   }
 
   var ticking = false;
@@ -157,6 +204,179 @@ var WEB3FORMS_KEY = '';              // только если используе
     clips.forEach(function (c) { io.observe(c); });
   } else {
     clips.forEach(function (c) { c.classList.add('is-in'); });
+  }
+
+  /* ===== Мышь: мягкие эффекты (только с мышью и без «уменьшения движения») ===== */
+  var hasMouse = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  if (hasMouse && !calm) {
+    /* Кадры фильма: постер слегка сдвигается против курсора, а по кадру идёт тёплый блик */
+    $$('.screen, .clip__btn').forEach(function (el) {
+      var k = { mx: 0, my: 0, cx: 0, cy: 0, tx: 0, ty: 0, px: 0, py: 0, on: false };
+
+      function frame() {
+        k.px += (k.tx - k.px) * 0.09; k.py += (k.ty - k.py) * 0.09;
+        k.cx += (k.mx - k.cx) * 0.16; k.cy += (k.my - k.cy) * 0.16;
+        el.style.setProperty('--px', k.px.toFixed(2));
+        el.style.setProperty('--py', k.py.toFixed(2));
+        el.style.setProperty('--mx', k.cx.toFixed(1));
+        el.style.setProperty('--my', k.cy.toFixed(1));
+        var moving = Math.abs(k.tx - k.px) > 0.02 || Math.abs(k.ty - k.py) > 0.02 ||
+                     Math.abs(k.mx - k.cx) > 0.5 || Math.abs(k.my - k.cy) > 0.5;
+        if (moving) requestAnimationFrame(frame); else k.on = false;
+      }
+      function kick() { if (!k.on) { k.on = true; requestAnimationFrame(frame); } }
+
+      el.addEventListener('pointerenter', function (e) {
+        var r = el.getBoundingClientRect();
+        k.mx = k.cx = e.clientX - r.left; k.my = k.cy = e.clientY - r.top;
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        var r = el.getBoundingClientRect();
+        var x = e.clientX - r.left, y = e.clientY - r.top;
+        k.mx = x; k.my = y;
+        k.tx = (0.5 - x / r.width) * 16;
+        k.ty = (0.5 - y / r.height) * 9;
+        kick();
+      });
+      el.addEventListener('pointerleave', function () { k.tx = 0; k.ty = 0; kick(); });
+    });
+
+    /* Свет по всей странице: мягкое пятно идёт за курсором, цвет меняется с временем суток */
+    glowEl = document.createElement('div');
+    glowEl.className = 'glow';
+    glowEl.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(glowEl);
+    var g = { x: 0, y: 0, tx: 0, ty: 0, on: false };
+    function glowFrame() {
+      g.x += (g.tx - g.x) * 0.12; g.y += (g.ty - g.y) * 0.12;
+      glowEl.style.transform = 'translate3d(' + g.x.toFixed(1) + 'px,' + g.y.toFixed(1) + 'px,0)';
+      if (Math.abs(g.tx - g.x) > 0.3 || Math.abs(g.ty - g.y) > 0.3) requestAnimationFrame(glowFrame); else g.on = false;
+    }
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      if (!glowEl.classList.contains('is-on')) { g.x = g.tx = e.clientX; g.y = g.ty = e.clientY; glowEl.classList.add('is-on'); }
+      g.tx = e.clientX; g.ty = e.clientY; glowY = e.clientY;
+      pickGlow();
+      if (!g.on) { g.on = true; requestAnimationFrame(glowFrame); }
+    });
+    document.documentElement.addEventListener('mouseleave', function () { glowEl.classList.remove('is-on'); });
+
+    /* Кнопки чуть тянутся к курсору */
+    $$('.bar__cta, .btn').forEach(function (b) {
+      b.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse' || b.disabled) return;
+        var r = b.getBoundingClientRect();
+        var x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+        b.style.translate = (x * 0.14).toFixed(1) + 'px ' + (y * 0.28).toFixed(1) + 'px';
+      });
+      b.addEventListener('pointerleave', function () { b.style.translate = ''; });
+    });
+  }
+
+  /* ===== Навигация по дню: засечки на линии под шапкой ===== */
+  if (moments.length) {
+    var meta = [], tip, tipTime, tipName, head, down = false, lastTouch = 0;
+
+    navEl = document.createElement('nav');
+    navEl.className = 'daynav';
+    navEl.setAttribute('aria-label', 'Съёмочный день');
+    head = document.createElement('span'); head.className = 'daynav__head'; head.setAttribute('aria-hidden', 'true');
+    tip = document.createElement('span'); tip.className = 'daynav__tip'; tip.setAttribute('aria-hidden', 'true');
+    tipTime = document.createElement('b'); tipName = document.createElement('span'); tipName.className = 't';
+    tip.appendChild(tipTime); tip.appendChild(tipName);
+    navEl.appendChild(head);
+
+    moments.forEach(function (b, i) {
+      var tm = $('time', b), h = $('h3', b);
+      var time = tm ? tm.textContent.trim() : b.getAttribute('data-time');
+      var title = h ? h.textContent.trim() : '';
+      meta.push({ time: time, title: title });
+      if (!b.id) b.id = 't' + time.replace(':', '');
+      var a = document.createElement('a');
+      a.className = 'daynav__t';
+      a.href = '#' + b.id;
+      a.setAttribute('aria-label', time + ' ' + title);
+      a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); go(i); });
+      a.addEventListener('focus', function () { if (a.matches(':focus-visible')) { barEl.classList.add('is-nav'); showTip(i, false); } });
+      a.addEventListener('blur', hideTip);
+      navEl.appendChild(a);
+      ticks.push(a);
+    });
+    navEl.appendChild(tip);
+    barEl.appendChild(navEl);
+
+    function go(i) {
+      window.scrollTo({ top: stops[i], behavior: calm ? 'auto' : 'smooth' });
+    }
+
+    function nearest(clientX) {
+      var r = navEl.getBoundingClientRect(), x = clientX - r.left, best = 0, bd = 1e9;
+      stops.forEach(function (y, i) {
+        var d = Math.abs(y / maxScroll * r.width - x);
+        if (d < bd) { bd = d; best = i; }
+      });
+      return best;
+    }
+
+    function showTip(i, touch) {
+      var d = meta[i];
+      tipTime.textContent = d.time;
+      tipName.textContent = d.title;
+      tip.classList.toggle('is-touch', !!touch);
+      var vw = navEl.clientWidth, w = tip.offsetWidth;
+      var x = stops[i] / maxScroll * vw;
+      tip.style.left = Math.max(w / 2 + 8, Math.min(vw - w / 2 - 8, x)) + 'px';
+      void tip.offsetWidth; /* первое появление без «выезда» сбоку */
+      tip.classList.add('is-on');
+      ticks.forEach(function (t, k) { t.classList.toggle('is-hot', k === i); });
+      if (touch) { navTime = d.time; clock.textContent = d.time; }
+    }
+
+    function hideTip() {
+      tip.classList.remove('is-on');
+      ticks.forEach(function (t) { t.classList.remove('is-hot'); });
+      barEl.classList.remove('is-nav');
+      if (navTime !== null) { navTime = null; update(); }
+    }
+
+    /* Мышь: наведи, увидишь куда попадёшь, кликни */
+    navEl.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      barEl.classList.add('is-nav'); showTip(nearest(e.clientX), false);
+    });
+    navEl.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'mouse') showTip(nearest(e.clientX), false);
+      else if (down) showTip(nearest(e.clientX), true);
+    });
+    navEl.addEventListener('pointerleave', function () { if (!down) hideTip(); });
+    navEl.addEventListener('click', function (e) {
+      if (Date.now() - lastTouch < 700) return;
+      go(nearest(e.clientX));
+    });
+
+    /* Палец: коснись, веди вдоль линии (время в шапке меняется), отпусти — переход */
+    navEl.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse') return;
+      down = true;
+      try { navEl.setPointerCapture(e.pointerId); } catch (err) {}
+      barEl.classList.add('is-nav');
+      showTip(nearest(e.clientX), true);
+    });
+    navEl.addEventListener('pointerup', function (e) {
+      if (!down) return;
+      down = false;
+      var i = nearest(e.clientX);
+      lastTouch = Date.now();
+      hideTip();
+      go(i);
+    });
+    navEl.addEventListener('pointercancel', function () { down = false; hideTip(); });
+
+    placeTicks();
+    update();
   }
 
   /* ===== Форма ===== */

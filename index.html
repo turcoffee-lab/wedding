@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- ЗАМЕНИТЬ: title, description, og:*, название и адрес сайта -->
-<title>Свадебные видеооператоры «Длинный кадр». Только свадьбы с 2001 года</title>
-<meta name="description" content="Съёмка и монтаж свадебного фильма. Работаем только со свадьбами с 2001 года. Узнайте, свободна ли ваша дата.">
+<title>Свадебный видеооператор: съёмка свадьбы и свадебный фильм. Длинный кадр</title>
+<meta name="description" content="Свадебные видеооператоры «Длинный кадр»: видеосъёмка свадьбы и монтаж свадебного фильма. Снимаем только свадьбы с 2001 года. Узнайте, свободна ли ваша дата.">
 <meta name="theme-color" content="#dde4ea">
 <!-- ТЕСТОВЫЙ РЕЖИМ: перед запуском сайта удалить следующую строку (см. README, раздел 6) -->
 <meta name="robots" content="noindex, nofollow">
@@ -13,21 +13,91 @@
 <meta property="og:description" content="Двадцать пять лет мы снимаем один день. Только свадьбы.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
+<!-- ЗАМЕНИТЬ: your-domain.ru на адрес сайта (для превью в соцсетях и поиска нужны полные адреса) -->
+<meta property="og:url" content="https://your-domain.ru/">
+<meta property="og:image" content="https://your-domain.ru/img/poster.jpg">
+<link rel="canonical" href="https://your-domain.ru/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/spectral-cyrillic-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jost-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=14">
 <!-- ЗАМЕНИТЬ: название, телефон, адрес сайта -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   "name": "Длинный кадр",
-  "description": "Свадебные видеооператоры. Съёмка и монтаж свадебного фильма.",
+  "description": "Свадебные видеооператоры. Видеосъёмка свадьбы и монтаж свадебного фильма.",
+  "serviceType": "Свадебная видеосъёмка",
   "foundingDate": "2001",
   "areaServed": "RU",
   "url": "https://your-domain.ru/",
   "telephone": "+7 000 000-00-00"
+}
+</script>
+<!-- Должно совпадать с разделом «Вопросы» на странице -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Сколько стоит видеооператор на свадьбу?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Стоимость зависит от длительности съёмки и состава команды. Съёмка и монтаж свадебного фильма от 00 000 ₽. Точную цену назовём после разговора о вашем дне."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Вы выезжаете в другие города?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Да. Стоимость выезда обсуждаем отдельно."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Сколько человек работает на свадьбе?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Состав команды зависит от программы дня. Точное число называем при встрече."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Чем видеооператор отличается от видеографа?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Это одна и та же работа. Мы снимаем день целиком и сами монтируем: вы получаете готовый свадебный фильм, а не сырой материал."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Можно выбрать музыку для фильма?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Да. Пришлите свои пожелания до монтажа."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Что, если дата уже занята?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Скажем об этом сразу и предложим ближайшие свободные даты."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Как заказать видеосъёмку свадьбы?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Укажите дату свадьбы в форме ниже. Мы проверим, свободна ли она, и ответим в течение дня."
+   }
+  }
+ ]
 }
 </script>
 </head>
@@ -45,33 +115,34 @@
 <section class="band t-dawn hero" id="film" data-time="06:30" data-tone="light">
   <div class="wrap">
     <h1 class="hero__title">Двадцать пять лет мы снимаем один день.</h1>
-    <p class="hero__sub">Свадебный День. Опытная  команда, снимаем с 2001 года.</p>
+    <p class="hero__sub">Свадебные видеооператоры. Опытная команда снимает и монтирует свадебные фильмы с 2001 года.</p>
   </div>
 
   <!-- ЗАМЕНИТЬ data-video: ссылка из «Код для вставки» ВК Видео (каждый & пишется как &amp;).
        Сейчас стоит тестовый ролик YouTube.
        Обложка: добавить кнопке style="--poster:url(img/poster.jpg) center/cover" -->
-  <button class="screen" type="button" data-video="https://vk.ru/video_ext.php?oid=7768152&amp;id=171414288&amp;hash=6c0cabbf9ee3af9c&amp;hd=4" aria-haspopup="dialog" aria-label="Смотреть фильм, 2 минуты 50 секунд" style="--poster:url(img/poster.jpg) center/cover">
+  <button class="screen" type="button" data-video="https://vk.ru/video_ext.php?oid=7768152&amp;id=171414288&amp;hash=6c0cabbf9ee3af9c&amp;hd=4" aria-haspopup="dialog" aria-label="Смотреть свадебный фильм, 2 минуты 51 секунда" style="--poster:url(img/poster.jpg) center/cover">
     <span class="screen__bg" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="screen__poster" aria-hidden="true"></span>
     <span class="screen__scrim" aria-hidden="true"></span>
+    <span class="screen__vf" aria-hidden="true"></span>
     <span class="screen__play" aria-hidden="true">
       <span class="screen__tri"></span>
       <span>Смотреть фильм</span>
     </span>
     <span class="screen__len" aria-hidden="true">2:51</span><!-- ЗАМЕНИТЬ: длительность ролика -->
   </button>
-  <div class="wrap"><p class="caption">Фрагменты свадеб разных лет.</p></div>
+  <div class="wrap"><p class="caption">Фрагменты свадебных фильмов разных лет.</p></div>
 </section>
 
-<h2 class="sr">Съёмочный день</h2>
 <!-- ЗАМЕНИТЬ: время и описания под реальную практику команды -->
 <section class="band t-morning" id="day" data-time="08:00" data-tone="light">
+  <div class="wrap"><h2 class="quiet quiet--title">Съёмка свадьбы: день по часам</h2></div>
   <div class="wrap moment">
-    <time class="moment__time" datetime="08:00">08:00</time>
+    <time class="moment__time" datetime="08:00">08<i>:</i>00</time>
     <div class="moment__text">
       <h3>Сборы</h3>
-      <p>Тихое утро. Детали, письма и последние минуты перед выходом.</p>
+      <p>Съёмка сборов жениха и невесты. Тихое утро, детали, письма и последние минуты перед выходом.</p>
     </div>
 
     <!-- ЗАМЕНИТЬ data-video: ссылка «Код для вставки» из ВК Видео (& пишется как &amp;). Сейчас стоит тестовый ролик.
@@ -87,11 +158,11 @@
 </section>
 
 <section class="band t-noon" data-time="12:00" data-tone="light">
-  <div class="wrap moment">
-    <time class="moment__time" datetime="12:00">12:00</time>
+  <div class="wrap moment moment--r">
+    <time class="moment__time" datetime="12:00">12<i>:</i>00</time>
     <div class="moment__text">
       <h3>Церемония</h3>
-      <p>Клятвы, кольца, лица родителей. Звук пишем отдельно, чтобы голоса звучали чисто.</p>
+      <p>Видеосъёмка свадебной церемонии: клятвы, кольца, лица родителей. Звук пишем отдельно, чтобы голоса звучали чисто.</p>
     </div>
 
     <!-- ЗАМЕНИТЬ data-video: ссылка «Код для вставки» из ВК Видео (& пишется как &amp;). Сейчас стоит тестовый ролик.
@@ -108,10 +179,10 @@
 
 <section class="band t-noon" data-time="14:00" data-tone="light" style="--from:#f5f3ee">
   <div class="wrap moment">
-    <time class="moment__time" datetime="14:00">14:00</time>
+    <time class="moment__time" datetime="14:00">14<i>:</i>00</time>
     <div class="moment__text">
       <h3>Венчание</h3>
-      <p>Свечи, кольца, тихие слова. Снимаем так, чтобы не мешать.</p>
+      <p>Видеосъёмка венчания: свечи, кольца, тихие слова. Снимаем так, чтобы не мешать.</p>
     </div>
 
     <!-- ЗАМЕНИТЬ data-video: ссылка «Код для вставки» из ВК Видео (& пишется как &amp;). Сейчас стоит тестовый ролик.
@@ -127,11 +198,11 @@
 </section>  
 
 <section class="band t-gold" data-time="15:00" data-tone="light">
-  <div class="wrap moment">
-    <time class="moment__time" datetime="15:00">15:00</time>
+  <div class="wrap moment moment--r">
+    <time class="moment__time" datetime="15:00">15<i>:</i>00</time>
     <div class="moment__text">
       <h3>Прогулка</h3>
-      <p>Золотой час. Свет, который нельзя повторить, и время только для вас двоих.</p>
+      <p>Свадебная прогулка в золотой час. Свет, который нельзя повторить, и время только для вас двоих.</p>
     </div>
 
     <!-- ЗАМЕНИТЬ data-video: ссылка «Код для вставки» из ВК Видео (& пишется как &amp;). Сейчас стоит тестовый ролик.
@@ -148,10 +219,10 @@
 
 <section class="band t-blue" data-time="17:00" data-tone="dark">
   <div class="wrap moment">
-    <time class="moment__time" datetime="17:00">17:00</time>
+    <time class="moment__time" datetime="17:00">17<i>:</i>00</time>
     <div class="moment__text">
       <h3>Банкет</h3>
-      <p>Тосты и танцы. И всё, что происходит между ними.</p>
+      <p>Видеосъёмка банкета: тосты и танцы. И всё, что происходит между ними.</p>
     </div>
 
     <!-- ЗАМЕНИТЬ data-video: ссылка «Код для вставки» из ВК Видео (& пишется как &amp;). Сейчас стоит тестовый ролик.
@@ -167,11 +238,11 @@
 </section>
 
 <section class="band t-night" data-time="23:30" data-tone="dark">
-  <div class="wrap moment">
-    <time class="moment__time" datetime="23:30">23:30</time>
+  <div class="wrap moment moment--r">
+    <time class="moment__time" datetime="23:30">23<i>:</i>30</time>
     <div class="moment__text">
       <h3>Финал</h3>
-      <p>Последний танец. Фильм начинается с этой ночи.</p>
+      <p>Последний танец. Свадебный фильм начинается с этой ночи.</p>
     </div>
 
     <!-- ЗАМЕНИТЬ data-video: ссылка «Код для вставки» из ВК Видео (& пишется как &amp;). Сейчас стоит тестовый ролик.
@@ -189,22 +260,26 @@
 <!-- Титры. ЗАМЕНИТЬ: все значения. Цена-заглушка «00 000» -->
 <section class="band t-night end credits" id="terms" data-time="23:40" data-tone="dark">
   <div class="wrap wrap--narrow">
-    <h2 class="sr">Что вы получаете</h2>
+    <h2 class="quiet quiet--title">Что вы получаете</h2>
     <dl>
-      <div><dt>Фильм</dt><dd>5–7 минут, со звуком церемонии и тостов</dd></div>
+      <div><dt>Фильм</dt><dd>Свадебный фильм 5–7 минут, со звуком церемонии и тостов</dd></div>
       <div><dt>Полная версия</dt><dd>Церемония и тосты целиком</dd></div>
       <div><dt>Срок</dt><dd>30 дней после свадьбы</dd></div>
       <div><dt>Формат</dt><dd>Файл в высоком разрешении и ссылка для просмотра</dd></div>
-      <div><dt>Стоимость</dt><dd>от 00 000 ₽</dd></div>
+      <div><dt>Стоимость</dt><dd>Видеосъёмка свадьбы от 00 000 ₽</dd></div>
     </dl>
   </div>
 </section>
 
-<!-- ЗАМЕНИТЬ: вопросы и ответы -->
+<!-- ЗАМЕНИТЬ: вопросы и ответы (при правках обновите и блок FAQPage в head) -->
 <section class="band t-night end" id="faq" data-time="23:50" data-tone="dark">
   <div class="wrap wrap--narrow">
     <h2 class="quiet">Вопросы</h2>
     <div class="faq">
+      <details>
+        <summary>Сколько стоит видеооператор на свадьбу?</summary>
+        <p>Стоимость зависит от длительности съёмки и состава команды. Съёмка и монтаж свадебного фильма от 00 000 ₽. Точную цену назовём после разговора о вашем дне.</p>
+      </details>
       <details>
         <summary>Вы выезжаете в другие города?</summary>
         <p>Да. Стоимость выезда обсуждаем отдельно.</p>
@@ -214,12 +289,20 @@
         <p>Состав команды зависит от программы дня. Точное число называем при встрече.</p>
       </details>
       <details>
+        <summary>Чем видеооператор отличается от видеографа?</summary>
+        <p>Это одна и та же работа. Мы снимаем день целиком и сами монтируем: вы получаете готовый свадебный фильм, а не сырой материал.</p>
+      </details>
+      <details>
         <summary>Можно выбрать музыку для фильма?</summary>
         <p>Да. Пришлите свои пожелания до монтажа.</p>
       </details>
       <details>
         <summary>Что, если дата уже занята?</summary>
         <p>Скажем об этом сразу и предложим ближайшие свободные даты.</p>
+      </details>
+      <details>
+        <summary>Как заказать видеосъёмку свадьбы?</summary>
+        <p>Укажите дату свадьбы в форме ниже. Мы проверим, свободна ли она, и ответим в течение дня.</p>
       </details>
     </div>
   </div>
@@ -228,7 +311,7 @@
 <section class="band t-night end contact" id="contact" data-time="24:00" data-tone="dark">
   <div class="wrap wrap--form">
     <h2 class="ask">Свободна ли ваша дата?</h2>
-    <p class="lead">Напишите дату и контакт. Ответим в течение дня.</p>
+    <p class="lead">Напишите дату свадьбы и контакт. Ответим в течение дня.</p>
 
     <form class="form" id="form" novalidate>
       <label class="field">
@@ -271,7 +354,7 @@
 
 <footer class="foot t-night">
   <div class="wrap foot__in">
-    <p>© 2001-2026 Длинный кадр. Свадебные видеооператоры.</p><!-- ЗАМЕНИТЬ: название -->
+    <p>© 2001–2026 Длинный кадр. Свадебные видеооператоры: видеосъёмка и монтаж свадебных фильмов.</p><!-- ЗАМЕНИТЬ: название -->
     <a href="#top">Наверх ↑</a>
   </div>
 </footer>
@@ -283,6 +366,6 @@
   <div class="modal__frame" id="frame"></div>
 </div>
 
-<script src="main.js?v=9"></script>
+<script src="main.js?v=14"></script>
 </body>
 </html>
