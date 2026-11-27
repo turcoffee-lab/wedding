@@ -87,6 +87,26 @@ ul,ol{padding:0;list-style:none}
 .moment h3{font:300 clamp(28px,3.2vw,40px)/1.15 var(--serif)}
 .moment p{margin-top:10px;max-width:34ch;color:var(--muted)}
 
+/* Видео в блоках дня: открывается на месте по клику, по умолчанию кадр 2.39:1 как у главного фильма */
+.clip{grid-column:1/-1;margin-top:clamp(12px,2.5vw,32px);--c1:#c9a27c;--c2:#6f879f;--base:#1b2531;position:relative;aspect-ratio:2.39/1;background:var(--base);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);overflow:hidden;isolation:isolate}
+.t-noon .clip{--c1:#b9a98f;--c2:#8aa3b8}
+.t-gold .clip{--c1:#d9a05a;--c2:#7a5a3a;--base:#2a1d10}
+.t-blue .clip{--c1:#3f6394;--c2:#8a6f9a;--base:#141c27}
+.t-night .clip{--c1:#2f4666;--c2:#6b3f4a;--base:#0b0d10}
+.clip__btn{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;border-radius:0;color:#fff;font:inherit;cursor:pointer;overflow:hidden;
+  background:radial-gradient(60% 110% at 10% 115%,var(--c1),transparent 72%),radial-gradient(50% 90% at 94% -10%,var(--c2),transparent 72%),var(--base)}
+.clip__poster{position:absolute;inset:0;z-index:1;background:var(--poster);transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.clip__btn:hover .clip__poster,.clip__btn:focus-visible .clip__poster{transform:scale(1.03)}
+.clip__scrim{position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(0,0,0,.5))}
+.clip__play{position:absolute;z-index:3;left:clamp(16px,2.4vw,28px);bottom:clamp(16px,2.4vw,28px);display:flex;align-items:center;gap:14px;padding:12px 22px 12px 16px;border:1px solid rgba(255,255,255,.8);border-radius:999px;font:500 15px/1 var(--sans);background:rgba(10,12,15,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background-color .3s,color .3s}
+.clip__btn:hover .clip__play,.clip__btn:focus-visible .clip__play{background:#fff;color:#14181d}
+.clip__btn:focus-visible{outline:2px solid #fff;outline-offset:-6px}
+.clip iframe,.clip video{position:absolute;inset:0;z-index:4;width:100%;height:100%;border:0;display:block;background:#000}
+.clip.is-playing .clip__btn{visibility:hidden}
+/* Появление при прокрутке */
+.js .clip{opacity:0;transform:translateY(22px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .clip.is-in{opacity:1;transform:none}
+
 /* Титры */
 .credits dl{text-align:center}
 .credits dl > div + div{margin-top:clamp(28px,4vw,44px)}
@@ -155,6 +175,8 @@ ul,ol{padding:0;list-style:none}
   .clock{font-size:15px}
   .bar__cta{padding:10px 14px;font-size:14px}
   .screen{aspect-ratio:4/3}
+  .clip{aspect-ratio:16/9}
+  .clip__play{padding:10px 16px 10px 12px;font-size:14px}
   .screen__play{left:16px;padding:11px 18px 11px 14px;font-size:15px}
   .screen__len{right:16px;padding-bottom:12px}
   .faq summary{padding-right:36px}
@@ -162,5 +184,6 @@ ul,ol{padding:0;list-style:none}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .screen__bg i{animation:none}
-  .screen__poster,.modal{transition:none;animation:none}
+  .screen__poster,.clip__poster,.modal{transition:none;animation:none}
+  .js .clip{opacity:1;transform:none;transition:none}
 }

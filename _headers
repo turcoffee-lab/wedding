@@ -1,0 +1,17 @@
+# Работает только на Cloudflare Pages и подобных сервисах. На Apache нужен .htaccess (попросите у Claude).
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  # ТЕСТОВЫЙ РЕЖИМ: перед запуском удалить следующую строку
+  X-Robots-Tag: noindex, nofollow
+
+/style.css
+  Cache-Control: public, max-age=604800
+
+/main.js
+  Cache-Control: public, max-age=604800
+
+/img/*
+  Cache-Control: public, max-age=604800

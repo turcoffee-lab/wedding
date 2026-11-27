@@ -106,7 +106,7 @@ var WEB3FORMS_KEY = '';              // только если используе
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  $$('[data-video]').forEach(function (b) {
+  $$('.screen[data-video]').forEach(function (b) {
     b.addEventListener('click', function () { openVideo(b.getAttribute('data-video'), b); });
   });
   closeBtn.addEventListener('click', closeVideo);
@@ -114,6 +114,50 @@ var WEB3FORMS_KEY = '';              // только если используе
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeVideo();
   });
+
+  /* ===== Видео в блоках дня: открывается на месте, одновременно играет только одно ===== */
+  var clips = $$('.clip');
+
+  function stopClip(c) {
+    var m = $('iframe,video', c);
+    if (m) c.removeChild(m);
+    c.classList.remove('is-playing');
+  }
+
+  function playClip(c) {
+    clips.forEach(function (o) { if (o !== c) stopClip(o); });
+    var s = videoSrc(c.getAttribute('data-video'));
+    var el;
+    if (s.type === 'video') {
+      el = document.createElement('video');
+      el.controls = true; el.autoplay = true; el.setAttribute('playsinline', '');
+      el.src = s.src;
+    } else {
+      el = document.createElement('iframe');
+      el.src = s.src + (/[?&]autoplay=/.test(s.src) ? '' : (s.src.indexOf('?') < 0 ? '?' : '&') + 'autoplay=1');
+      el.title = $('.clip__btn', c).getAttribute('aria-label').replace('Смотреть фрагмент: ', 'Фрагмент: ');
+      el.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+      el.allowFullscreen = true;
+    }
+    c.appendChild(el);
+    c.classList.add('is-playing');
+    if (el.focus) el.focus();
+  }
+
+  clips.forEach(function (c) {
+    if (!(c.getAttribute('data-video') || '').trim()) { c.hidden = true; return; }
+    $('.clip__btn', c).addEventListener('click', function () { playClip(c); });
+  });
+
+  /* Плавное появление при прокрутке */
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (list) {
+      list.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    clips.forEach(function (c) { io.observe(c); });
+  } else {
+    clips.forEach(function (c) { c.classList.add('is-in'); });
+  }
 
   /* ===== Форма ===== */
   var form = $('#form'), statusEl = $('#status');
