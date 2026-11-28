@@ -64,6 +64,8 @@ ul,ol{padding:0;list-style:none}
 .daynav__tip b{font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .daynav__tip .t{opacity:.8}
 .daynav__tip.is-touch .t{display:none}
+/* Под пальцем подпись не видна, поэтому на телефоне она поднимается выше линии, в область шапки */
+.daynav__tip.is-touch{top:-48px;padding:9px 18px;font-size:19px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
 .bar[data-tone="dark"] .daynav__tip{background:#ecebe6;color:#101215}
 
 /* Свет по странице: мягкое пятно за курсором, цвет зависит от времени суток (создаётся скриптом) */
@@ -117,6 +119,7 @@ ul,ol{padding:0;list-style:none}
 .screen__tri{width:0;height:0;border-left:12px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent}
 .screen:hover .screen__play,.screen:focus-visible .screen__play{background:#fff;color:#14181d}
 @media (hover:hover) and (pointer:fine){.screen:hover::after,.clip__btn:hover::after{opacity:1}}
+.screen.is-lit::after,.clip__btn.is-lit::after{opacity:1}
 .screen__len{position:absolute;z-index:3;right:max(44px,calc((100vw - var(--wrap))/2));bottom:clamp(36px,4vw,52px);font:300 17px/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.08em;padding-bottom:14px}
 .screen:focus-visible{outline:2px solid #14181d;outline-offset:-6px}
 
@@ -229,6 +232,8 @@ ul,ol{padding:0;list-style:none}
   .clock{font-size:15px}
   .bar__cta{padding:10px 14px;font-size:14px}
   .daynav__tip .t{display:none}
+  .glow{width:560px;height:560px;margin:-280px 0 0 -280px}
+  .screen::after,.clip__btn::after{background:radial-gradient(320px circle at calc(var(--mx,50)*1px) calc(var(--my,50)*1px),rgba(255,205,150,.34),rgba(255,205,150,0) 64%)}
   .screen{aspect-ratio:4/3}
   .screen__vf{inset:8px}
   .screen__vf::after{left:12px;top:12px}

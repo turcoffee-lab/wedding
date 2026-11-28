@@ -206,12 +206,13 @@ var WEB3FORMS_KEY = '';              // только если используе
     clips.forEach(function (c) { c.classList.add('is-in'); });
   }
 
-  /* ===== Мышь: мягкие эффекты (только с мышью и без «уменьшения движения») ===== */
+  /* ===== Мышь и палец: мягкие эффекты (отключаются при «уменьшении движения» в системе) ===== */
   var hasMouse = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var LIFT = 56; /* на телефоне пятно света держим выше кончика пальца, чтобы палец его не закрывал */
 
-  if (hasMouse && !calm) {
-    /* Кадры фильма: постер слегка сдвигается против курсора, а по кадру идёт тёплый блик */
+  if (!calm) {
+    /* Кадры фильма: тёплый блик идёт за курсором или пальцем; с мышью постер ещё слегка сдвигается против курсора */
     $$('.screen, .clip__btn').forEach(function (el) {
       var k = { mx: 0, my: 0, cx: 0, cy: 0, tx: 0, ty: 0, px: 0, py: 0, on: false };
 
@@ -229,22 +230,36 @@ var WEB3FORMS_KEY = '';              // только если используе
       function kick() { if (!k.on) { k.on = true; requestAnimationFrame(frame); } }
 
       el.addEventListener('pointerenter', function (e) {
+        if (e.pointerType !== 'mouse') return;
         var r = el.getBoundingClientRect();
         k.mx = k.cx = e.clientX - r.left; k.my = k.cy = e.clientY - r.top;
       });
       el.addEventListener('pointermove', function (e) {
-        if (e.pointerType !== 'mouse') return;
         var r = el.getBoundingClientRect();
         var x = e.clientX - r.left, y = e.clientY - r.top;
-        k.mx = x; k.my = y;
-        k.tx = (0.5 - x / r.width) * 16;
-        k.ty = (0.5 - y / r.height) * 9;
+        if (e.pointerType === 'mouse') {
+          k.mx = x; k.my = y;
+          k.tx = (0.5 - x / r.width) * 16;
+          k.ty = (0.5 - y / r.height) * 9;
+        } else {
+          k.mx = x; k.my = y - LIFT;
+        }
         kick();
       });
+      el.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse') return;
+        var r = el.getBoundingClientRect();
+        k.mx = k.cx = e.clientX - r.left; k.my = k.cy = e.clientY - r.top - LIFT;
+        el.style.setProperty('--mx', k.cx.toFixed(1)); el.style.setProperty('--my', k.cy.toFixed(1));
+        el.classList.add('is-lit');
+      });
+      function unlit() { el.classList.remove('is-lit'); }
+      el.addEventListener('pointerup', unlit);
+      el.addEventListener('pointercancel', unlit);
       el.addEventListener('pointerleave', function () { k.tx = 0; k.ty = 0; kick(); });
     });
 
-    /* Свет по всей странице: мягкое пятно идёт за курсором, цвет меняется с временем суток */
+    /* Свет по всей странице: мягкое пятно идёт за курсором или пальцем, цвет меняется с временем суток */
     glowEl = document.createElement('div');
     glowEl.className = 'glow';
     glowEl.setAttribute('aria-hidden', 'true');
@@ -255,16 +270,32 @@ var WEB3FORMS_KEY = '';              // только если используе
       glowEl.style.transform = 'translate3d(' + g.x.toFixed(1) + 'px,' + g.y.toFixed(1) + 'px,0)';
       if (Math.abs(g.tx - g.x) > 0.3 || Math.abs(g.ty - g.y) > 0.3) requestAnimationFrame(glowFrame); else g.on = false;
     }
-    document.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      if (!glowEl.classList.contains('is-on')) { g.x = g.tx = e.clientX; g.y = g.ty = e.clientY; glowEl.classList.add('is-on'); }
-      g.tx = e.clientX; g.ty = e.clientY; glowY = e.clientY;
+    function glowAt(x, y) {
+      if (!glowEl.classList.contains('is-on')) { g.x = g.tx = x; g.y = g.ty = y; glowEl.classList.add('is-on'); }
+      g.tx = x; g.ty = y; glowY = y;
       pickGlow();
       if (!g.on) { g.on = true; requestAnimationFrame(glowFrame); }
-    });
-    document.documentElement.addEventListener('mouseleave', function () { glowEl.classList.remove('is-on'); });
+    }
+    function glowOff() { glowEl.classList.remove('is-on'); }
 
-    /* Кнопки чуть тянутся к курсору */
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'mouse') glowAt(e.clientX, e.clientY);
+    });
+    document.documentElement.addEventListener('mouseleave', glowOff);
+
+    /* Палец: свет идёт за пальцем, пока он на экране, в том числе при прокрутке; потом плавно гаснет */
+    function glowTouch(e) {
+      var t = e.touches && e.touches[0];
+      if (t) glowAt(t.clientX, t.clientY - LIFT);
+    }
+    document.addEventListener('touchstart', glowTouch, { passive: true });
+    document.addEventListener('touchmove', glowTouch, { passive: true });
+    document.addEventListener('touchend', function (e) { if (!e.touches.length) glowOff(); }, { passive: true });
+    document.addEventListener('touchcancel', glowOff, { passive: true });
+  }
+
+  /* Кнопки чуть тянутся к курсору (только с мышью) */
+  if (hasMouse && !calm) {
     $$('.bar__cta, .btn').forEach(function (b) {
       b.addEventListener('pointermove', function (e) {
         if (e.pointerType !== 'mouse' || b.disabled) return;
