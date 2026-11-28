@@ -2,9 +2,10 @@
 document.documentElement.classList.add('js');
 
 /* ===== НАСТРОЙКИ ФОРМЫ ===== */
-var FORM_ENDPOINT = '';              // 'send.php' на хостинге с PHP. Пусто = откроется почтовая программа
-var FORM_EMAIL = 'info@your-domain.ru'; // ЗАМЕНИТЬ: реальная почта
-var WEB3FORMS_KEY = '';              // только если используете Web3Forms (FORM_ENDPOINT = 'https://api.web3forms.com/submit')
+var FORM_ENDPOINT = '';              // 'send.php' на хостинге с PHP. Пусто = Web3Forms (если указан ключ ниже) или почтовая программа
+var FORM_EMAIL = 'servag@mail.ru'; // ЗАМЕНИТЬ: реальная почта
+var WEB3FORMS_KEY = 'd4fbbbb5-5b68-4e27-8248-d929d9444bdc';              // Access Key из письма Web3Forms. Достаточно вставить ключ, FORM_ENDPOINT трогать не нужно
+var FORM_SUBJECT = 'Заявка с сайта «Длинный кадр»: свадебная съёмка'; // ЗАМЕНИТЬ: тема письма (название сайта)
 
 (function () {
   'use strict';
@@ -453,18 +454,40 @@ var WEB3FORMS_KEY = '';              // только если используе
     /* Ловушка для роботов: ничего не отправляем */
     if (form.elements.website.value) { say('Спасибо! Мы свяжемся с вами в ближайшее время.'); form.reset(); return; }
 
-    /* Дата передаётся внутри сообщения, чтобы работало и с send.php, и с Web3Forms */
-    var msg = (data.date ? 'Дата свадьбы: ' + data.date + '\n' : '') + data.message;
+    /* Дата в привычном виде: 2027-06-12 -> 12.06.2027 */
+    var dateRu = data.date ? data.date.split('-').reverse().join('.') : '';
 
-    if (!FORM_ENDPOINT) {
+    /* Дата передаётся внутри сообщения, чтобы работало и с send.php, и с Web3Forms */
+    var msg = (dateRu ? 'Дата свадьбы: ' + dateRu + '\n' : '') + data.message;
+
+    /* Куда отправлять: свой send.php, либо Web3Forms (достаточно указать ключ), либо почтовая программа */
+    var endpoint = FORM_ENDPOINT || (WEB3FORMS_KEY ? 'https://api.web3forms.com/submit' : '');
+    var isW3F = endpoint.indexOf('web3forms.com') > -1;
+    if (isW3F && !WEB3FORMS_KEY) endpoint = '';
+
+    if (!endpoint) {
       say('Открываем почтовую программу…');
       var body = 'Имя: ' + data.name + '\nКонтакт: ' + data.contact + '\n' + msg;
       window.location.href = 'mailto:' + FORM_EMAIL + '?subject=' + encodeURIComponent('Заявка: свадебная съёмка') + '&body=' + encodeURIComponent(body);
       return;
     }
 
-    var payload = { name: data.name, contact: data.contact, type: data.type, message: msg };
-    if (WEB3FORMS_KEY) payload.access_key = WEB3FORMS_KEY;
+    var payload;
+    if (isW3F) {
+      /* Web3Forms: в письме будут тема, имя, контакт, дата и комментарий; если контакт — email, на него можно ответить кнопкой «Ответить» */
+      payload = {
+        access_key: WEB3FORMS_KEY,
+        subject: FORM_SUBJECT,
+        from_name: 'Сайт «Длинный кадр»',
+        'Имя': data.name,
+        'Контакт': data.contact,
+        'Дата свадьбы': dateRu || 'не указана',
+        message: data.message || '(без комментария)'
+      };
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.contact)) payload.replyto = data.contact;
+    } else {
+      payload = { name: data.name, contact: data.contact, type: data.type, message: msg };
+    }
 
     var btn = $('button[type="submit"]', form);
     btn.disabled = true;
@@ -474,7 +497,7 @@ var WEB3FORMS_KEY = '';              // только если используе
     var timer = setTimeout(function () { ctrl.abort(); }, 12000);
     var fail = 'Не удалось отправить. Позвоните или напишите нам: ' + FORM_EMAIL;
 
-    fetch(FORM_ENDPOINT, {
+    fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(payload),
@@ -484,6 +507,9 @@ var WEB3FORMS_KEY = '';              // только если используе
         if (r.ok && j.ok !== false && j.success !== false) {
           say('Спасибо! Мы свяжемся с вами в ближайшее время.');
           form.reset();
+        } else if (isW3F) {
+          /* Сообщения Web3Forms на английском, поэтому показываем свои */
+          say(r.status === 429 ? 'Слишком много заявок. Позвоните или напишите нам: ' + FORM_EMAIL : fail, true);
         } else if (r.status === 422 || r.status === 429) {
           say(j.error || j.message || fail, true);
         } else {
